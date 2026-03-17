@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolución Histórica de los Procesadores</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a14;
+  --surface: #0d1525;
+  --surface2: #111c30;
+  --border: rgba(255,255,255,0.06);
+  --intel: #0071c5;
+  --intel-glow: rgba(0,113,197,0.35);
+  --amd: #ed1c24;
+  --amd-glow: rgba(237,28,36,0.35);
+  --arm: #00b4bc;
+  --arm-glow: rgba(0,180,188,0.35);
+  --apple: #a2a2b0;
+  --apple-glow: rgba(162,162,176,0.35);
+  --text: #e0e8f0;
+  --text-dim: #6a7d99;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* Circuit board background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,113,197,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,113,197,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,113,197,0.08) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 48px 24px 28px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(0,113,197,0.08) 0%, transparent 100%);
+}
+header .eyebrow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--intel);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+header h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(22px, 4vw, 44px);
+  letter-spacing: 1px;
+  line-height: 1.15;
+  background: linear-gradient(135deg, #fff 0%, #8ab4d8 60%, #0071c5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+header .subtitle {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+.stats-bar {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.stat { text-align: center; }
+.stat-n { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 800; color: var(--intel); }
+.stat-l { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+/* ── FILTERS ── */
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(6,10,20,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.filter-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+.filter-btn {
+  border: none;
+  background: var(--surface);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 7px 16px;
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.filter-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+.filter-btn.active-all { background: var(--surface2); color: #fff; border-color: rgba(255,255,255,0.25); }
+.filter-btn.active-intel { background: rgba(0,113,197,0.2); color: var(--intel); border-color: var(--intel); }
+.filter-btn.active-amd { background: rgba(237,28,36,0.2); color: var(--amd); border-color: var(--amd); }
+.filter-btn.active-arm { background: rgba(0,180,188,0.2); color: var(--arm); border-color: var(--arm); }
+.filter-btn.active-apple { background: rgba(162,162,176,0.2); color: var(--apple); border-color: var(--apple); }
+
+.search-box {
+  margin-left: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 14px;
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 13px;
+  outline: none;
+  width: 200px;
+  transition: border 0.2s;
+}
+.search-box:focus { border-color: rgba(0,113,197,0.5); }
+
+/* ── TIMELINE BAR ── */
+.timeline-strip {
+  position: relative;
+  z-index: 5;
+  padding: 20px 32px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.timeline-inner {
+  min-width: 900px;
+  position: relative;
+  padding-bottom: 16px;
+}
+.timeline-axis {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--intel), var(--arm), var(--apple), var(--amd), transparent);
+  position: relative;
+  margin: 8px 0;
+}
+.timeline-ticks {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+}
+.tick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.tick-line {
+  width: 1px;
+  height: 8px;
+  background: rgba(255,255,255,0.2);
+}
+.tick-year {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* ── MAIN GRID ── */
+.main { position: relative; z-index: 5; padding: 28px 24px 60px; }
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title .brand-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.25s, box-shadow 0.25s;
+  cursor: pointer;
+  position: relative;
+}
+.card:hover {
+  transform: translateY(-4px);
+}
+.card[data-brand="intel"]:hover { box-shadow: 0 12px 40px var(--intel-glow); border-color: rgba(0,113,197,0.3); }
+.card[data-brand="amd"]:hover  { box-shadow: 0 12px 40px var(--amd-glow);   border-color: rgba(237,28,36,0.3); }
+.card[data-brand="arm"]:hover  { box-shadow: 0 12px 40px var(--arm-glow);   border-color: rgba(0,180,188,0.3); }
+.card[data-brand="apple"]:hover { box-shadow: 0 12px 40px var(--apple-glow); border-color: rgba(162,162,176,0.3); }
+
+/* brand accent bar at top */
+.card::before {
+  content: '';
+  display: block;
+  height: 3px;
+  width: 100%;
+}
+.card[data-brand="intel"]::before { background: linear-gradient(90deg, var(--intel), #4db8ff); }
+.card[data-brand="amd"]::before   { background: linear-gradient(90deg, var(--amd), #ff8080); }
+.card[data-brand="arm"]::before   { background: linear-gradient(90deg, var(--arm), #00f5ff); }
+.card[data-brand="apple"]::before { background: linear-gradient(90deg, #666, #e0e0e0); }
+
+.card-chip-area {
+  padding: 18px 18px 10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.chip-graphic {
+  flex-shrink: 0;
+}
+.card-meta { flex: 1; min-width: 0; }
+.card-year {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.card[data-brand="intel"] .card-year { color: var(--intel); }
+.card[data-brand="amd"]   .card-year { color: var(--amd); }
+.card[data-brand="arm"]   .card-year { color: var(--arm); }
+.card[data-brand="apple"] .card-year { color: var(--apple); }
+
+.card-name {
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-family {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.card-body { padding: 0 18px 16px; }
+.card-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.specs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.spec-pill {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+.card[data-brand="intel"] .spec-pill { background: rgba(0,113,197,0.15); color: #7dbff5; border: 1px solid rgba(0,113,197,0.2); }
+.card[data-brand="amd"]   .spec-pill { background: rgba(237,28,36,0.15); color: #ff9090; border: 1px solid rgba(237,28,36,0.2); }
+.card[data-brand="arm"]   .spec-pill { background: rgba(0,180,188,0.15); color: #70e8ec; border: 1px solid rgba(0,180,188,0.2); }
+.card[data-brand="apple"] .spec-pill { background: rgba(162,162,176,0.1); color: #c8c8d8; border: 1px solid rgba(162,162,176,0.15); }
+
+.card.hidden { display: none; }
+
+/* ── BRAND SECTIONS ── */
+.brand-section { margin-bottom: 10px; }
+
+/* count badge */
+.count-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2px 10px;
+  color: var(--text-dim);
+  margin-left: auto;
+}
+
+/* ── NO RESULTS ── */
+.no-results {
+  text-align: center;
+  padding: 80px;
+  color: var(--text-dim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  display: none;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #1e3055; border-radius: 4px; }
+
+/* ── FOOTER ── */
+footer {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  padding: 24px;
+  border-top: 1px solid var(--border);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">// Arquitectura Computacional — Hitos Históricos</p>
+  <h1>Evolución Histórica<br>de los Procesadores</h1>
+  <p class="subtitle">Desde el Intel 4004 (1971) hasta los chips de 3nm (2024) · 90+ procesadores documentados</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-n" id="total-count">90+</div><div class="stat-l">Procesadores</div></div>
+    <div class="stat"><div class="stat-n" style="color:#0071c5">34</div><div class="stat-l">Intel</div></div>
+    <div class="stat"><div class="stat-n" style="color:#ed1c24">24</div><div class="stat-l">AMD</div></div>
+    <div class="stat"><div class="stat-n" style="color:#00b4bc">16</div><div class="stat-l">ARM</div></div>
+    <div class="stat"><div class="stat-n" style="color:#a2a2b0">20</div><div class="stat-l">Apple</div></div>
+    <div class="stat"><div class="stat-n">53</div><div class="stat-l">Años de historia</div></div>
+  </div>
+</header>
+
+<div class="filters">
+  <span class="filter-label">Filtrar:</span>
+  <button class="filter-btn active-all" onclick="filterBrand('all')">⬡ Todos</button>
+  <button class="filter-btn" onclick="filterBrand('intel')">◈ Intel</button>
+  <button class="filter-btn" onclick="filterBrand('amd')">◈ AMD</button>
+  <button class="filter-btn" onclick="filterBrand('arm')">◈ ARM</button>
+  <button class="filter-btn" onclick="filterBrand('apple')">◈ Apple</button>
+  <input class="search-box" type="text" placeholder="Buscar procesador..." oninput="searchProc(this.value)">
+</div>
+
+<div class="timeline-strip">
+  <div class="timeline-inner" id="timeline-bar"></div>
+</div>
+
+<div class="main" id="main-content"></div>
+
+<footer>SILICON CHRONICLES &nbsp;·&nbsp; DATOS TÉCNICOS APROXIMADOS &nbsp;·&nbsp; EVOLUCIÓN 1971–2024</footer>
+
+<script>
+// ─────────────────────────────────────────────
+//  PROCESSOR DATABASE
+// ─────────────────────────────────────────────
+const processors = [
+// ╔══════════ INTEL ══════════╗
+{name:"Intel 4004",year:1971,brand:"intel",family:"4-bit Series",bits:"4-bit",process:"10 µm",trans:"2,300",clock:"740 kHz",cores:1,
+ desc:"Primer microprocesador comercial del mundo. Diseñado para calculadoras Busicom. Inicio de la era del microprocesador.",
+ specs:["4 bits","2,300 transistores","10 µm PMOS","740 kHz","16 pines DIP","4 KB RAM máx"]},
+{name:"Intel 8008",year:1972,brand:"intel",family:"8-bit Series",bits:"8-bit",process:"10 µm",trans:"3,500",clock:"800 kHz",cores:1,
+ desc:"Primer microprocesador de 8 bits de Intel. Diseñado originalmente para terminales Datapoint 2200.",
+ specs:["8 bits","3,500 transistores","10 µm PMOS","800 kHz","18 pines DIP","16 KB memoria máx"]},
+{name:"Intel 8080",year:1974,brand:"intel",family:"8-bit Series",bits:"8-bit",process:"6 µm",trans:"6,000",clock:"2 MHz",cores:1,
+ desc:"Base de la computadora personal Altair 8800. Estándar de los primeros microordenadores (CP/M).",
+ specs:["8 bits","6,000 transistores","6 µm NMOS","2 MHz","40 pines DIP","64 KB RAM máx"]},
+{name:"Intel 8086",year:1978,brand:"intel",family:"8086 Family",bits:"16-bit",process:"3 µm",trans:"29,000",clock:"10 MHz",cores:1,
+ desc:"Fundador de la arquitectura x86. Bus de datos de 16 bits. Base de todos los procesadores modernos.",
+ specs:["16 bits","29,000 transistores","3 µm NMOS","5–10 MHz","1 MB RAM máx","Origen del x86"]},
+{name:"Intel 8088",year:1979,brand:"intel",family:"8086 Family",bits:"16-bit",process:"3 µm",trans:"29,000",clock:"8 MHz",cores:1,
+ desc:"Variante del 8086 con bus de datos de 8 bits. Elegido por IBM para el PC original (IBM PC 5150).",
+ specs:["16-bit interno","Bus datos 8 bits","29,000 transistores","5–8 MHz","IBM PC 5150","1 MB RAM"]},
+{name:"Intel 80186",year:1982,brand:"intel",family:"8086 Family",bits:"16-bit",process:"3 µm",trans:"55,000",clock:"16 MHz",cores:1,
+ desc:"Versión integrada del 8086 con controladores periféricos on-chip. Ampliamente usado en sistemas embebidos.",
+ specs:["16 bits","55,000 transistores","3 µm","6–16 MHz","Periféricos integrados","Embebido"]},
+{name:"Intel 80286",year:1982,brand:"intel",family:"8086 Family",bits:"16-bit",process:"1.5 µm",trans:"134,000",clock:"12 MHz",cores:1,
+ desc:"Introdujo modo protegido y memoria virtual. Base del IBM PC AT. Primer paso hacia la multitarea.",
+ specs:["16 bits","134,000 transistores","1.5 µm","6–12 MHz","Modo protegido","16 MB RAM máx"]},
+{name:"Intel 80386",year:1985,brand:"intel",family:"8086 Family",bits:"32-bit",process:"1.5 µm",trans:"275,000",clock:"40 MHz",cores:1,
+ desc:"Primer procesador Intel de 32 bits completo. Soporte real de multitarea, memoria virtual y paginación.",
+ specs:["32 bits","275,000 transistores","1–1.5 µm","16–40 MHz","Multitarea real","4 GB RAM máx"]},
+{name:"Intel 80486",year:1989,brand:"intel",family:"8086 Family",bits:"32-bit",process:"1 µm",trans:"1.2M",clock:"100 MHz",cores:1,
+ desc:"Primer procesador con FPU y caché L1 integrados. Pipeline de 5 etapas. Dominó los PCs de los 90s.",
+ specs:["32 bits","1.2M transistores","1 µm","25–100 MHz","FPU integrada","Caché L1 8KB"]},
+{name:"Intel Pentium",year:1993,brand:"intel",family:"Pentium",bits:"32-bit",process:"800 nm",trans:"3.1M",clock:"233 MHz",cores:1,
+ desc:"Arquitectura superescalar con dos pipelines enteros. Bus externo de 64 bits. Masificó el alto rendimiento.",
+ specs:["32 bits","3.1M transistores","800 nm","60–233 MHz","Superescalar","Bus externo 64 bits"]},
+{name:"Intel Pentium Pro",year:1995,brand:"intel",family:"Pentium",bits:"32-bit",process:"500 nm",trans:"5.5M",clock:"200 MHz",cores:1,
+ desc:"Ejecución fuera de orden (OoOE) y caché L2 on-package. Arquitectura P6, precursor del Core moderno.",
+ specs:["32 bits","5.5M transistores","500 nm","150–200 MHz","OoOE Pipeline","Caché L2 256KB–1MB"]},
+{name:"Intel Pentium MMX",year:1997,brand:"intel",family:"Pentium",bits:"32-bit",process:"350 nm",trans:"4.5M",clock:"233 MHz",cores:1,
+ desc:"Añadió 57 instrucciones MMX para multimedia y juegos. Caché L1 duplicada a 32 KB.",
+ specs:["32 bits","4.5M transistores","350 nm","166–233 MHz","57 instruc. MMX","L1 32KB doble"]},
+{name:"Intel Pentium II",year:1997,brand:"intel",family:"Pentium",bits:"32-bit",process:"350 nm",trans:"7.5M",clock:"450 MHz",cores:1,
+ desc:"Arquitectura P6 con MMX en cartucho Slot 1. Caché L2 external a 512 KB corriendo a media velocidad.",
+ specs:["32 bits","7.5M transistores","350–250 nm","233–450 MHz","Slot 1 Cartucho","MMX + P6"]},
+{name:"Intel Pentium III",year:1999,brand:"intel",family:"Pentium",bits:"32-bit",process:"250 nm",trans:"9.5M",clock:"1.4 GHz",cores:1,
+ desc:"Añadió instrucciones SSE para gráficos 3D. Primera vez que Intel superó 1 GHz (Coppermine).",
+ specs:["32 bits","9.5M transistores","250–130 nm","450 MHz–1.4 GHz","70 instruc. SSE","Coppermine"]},
+{name:"Intel Pentium 4",year:2000,brand:"intel",family:"Pentium",bits:"32-bit",process:"180 nm",trans:"42M",clock:"3.8 GHz",cores:1,
+ desc:"Microarquitectura NetBurst con pipeline profundo. Hyper-Threading para simular 2 núcleos lógicos.",
+ specs:["32-bit (luego EM64T)","42–169M transistores","180–65 nm","1.3–3.8 GHz","Hyper-Threading","SSE2/SSE3"]},
+{name:"Intel Pentium D",year:2005,brand:"intel",family:"Pentium",bits:"64-bit",process:"90 nm",trans:"230M",clock:"3.6 GHz",cores:2,
+ desc:"Primer dual-core de Intel: dos dies NetBurst en un paquete. Alto consumo (TDP hasta 130W).",
+ specs:["64-bit EM64T","Dual-core (2 dies)","230M transistores","90–65 nm","2.66–3.6 GHz","TDP 95–130W"]},
+{name:"Intel Core Duo",year:2006,brand:"intel",family:"Core",bits:"32-bit",process:"65 nm",trans:"151M",clock:"2.33 GHz",cores:2,
+ desc:"Primer Core Intel con dos núcleos reales en un die (Yonah). Diseñado para laptops, excelente eficiencia.",
+ specs:["32 bits Yonah","Dual-core (1 die)","151M transistores","65 nm","1.66–2.33 GHz","TDP 31W"]},
+{name:"Intel Core 2 Duo",year:2006,brand:"intel",family:"Core",bits:"64-bit",process:"65 nm",trans:"291M",clock:"3.33 GHz",cores:2,
+ desc:"Arquitectura Conroe de 64 bits: +40% IPC sobre Pentium 4. Revolucionó el rendimiento por vatio.",
+ specs:["64 bits Conroe","Dual-core","291M transistores","65 nm","1.8–3.33 GHz","EM64T + SSE4.1"]},
+{name:"Intel Core 2 Quad",year:2007,brand:"intel",family:"Core",bits:"64-bit",process:"65 nm",trans:"582M",clock:"3.2 GHz",cores:4,
+ desc:"Dos dies Conroe/Kentsfield en un paquete quad-core. Primer quad-core de Intel para desktop.",
+ specs:["64 bits","Quad-core (2 dies)","65–45 nm","2.4–3.2 GHz","FSB 1333 MHz","12MB L2 total"]},
+{name:"Intel Core i7 (Gen 1)",year:2008,brand:"intel",family:"Core iX",bits:"64-bit",process:"45 nm",trans:"731M",clock:"3.33 GHz",cores:4,
+ desc:"Microarquitectura Nehalem: controlador de memoria integrado, QPI, Hyper-Threading y Turbo Boost.",
+ specs:["64 bits Nehalem","4C/8T","731M transistores","45 nm","2.66–3.33 GHz","Turbo Boost 1.0","QPI"]},
+{name:"Intel Core Gen 2 (Sandy Bridge)",year:2011,brand:"intel",family:"Core iX",bits:"64-bit",process:"32 nm",trans:"1.16B",clock:"3.8 GHz",cores:4,
+ desc:"Sandy Bridge: GPU integrada con ring bus, AVX, Turbo Boost 2.0. Gran salto de rendimiento vs Gen 1.",
+ specs:["32 nm Sandy Bridge","Hasta 4C/8T","1.16B transistores","Ring Bus interno","AVX","GPU HD 2000/3000"]},
+{name:"Intel Core Gen 3 (Ivy Bridge)",year:2012,brand:"intel",family:"Core iX",bits:"64-bit",process:"22 nm",trans:"1.4B",clock:"3.9 GHz",cores:4,
+ desc:"Primer proceso FinFET 22nm tri-gate de Intel. USB 3.0 y PCIe 3.0 nativos. GPU HD 4000.",
+ specs:["22 nm FinFET","Hasta 4C/8T","1.4B transistores","PCIe 3.0","USB 3.0 nativo","GPU HD 4000"]},
+{name:"Intel Core Gen 4 (Haswell)",year:2013,brand:"intel",family:"Core iX",bits:"64-bit",process:"22 nm",trans:"1.4B",clock:"4.0 GHz",cores:4,
+ desc:"Haswell: AVX2, FMA3, GPU Iris Pro con eDRAM opcional. Voltaje regulador integrado en CPU.",
+ specs:["22 nm Haswell","Hasta 4C/8T","AVX2 + FMA3","GPU Iris Pro 5200","DDR3L/DDR4","TSX"]},
+{name:"Intel Core Gen 5 (Broadwell)",year:2015,brand:"intel",family:"Core iX",bits:"64-bit",process:"14 nm",trans:"1.9B",clock:"3.6 GHz",cores:4,
+ desc:"Primer proceso 14nm de Intel. Reducción notable de consumo. GPU Iris Pro 6200 con eDRAM 128MB.",
+ specs:["14 nm Broadwell","Hasta 4C/8T","1.9B transistores","GPU Iris Pro 6200","eDRAM 128MB","DDR3L"]},
+{name:"Intel Core Gen 6 (Skylake)",year:2015,brand:"intel",family:"Core iX",bits:"64-bit",process:"14 nm",trans:"1.75B",clock:"4.2 GHz",cores:4,
+ desc:"Skylake: soporte DDR4, Thunderbolt 3, nueva plataforma con Z170. Base usada en múltiples generaciones.",
+ specs:["14 nm Skylake","Hasta 4C/8T","DDR4 + DDR3L","Thunderbolt 3","PCIe 3.0 x20","USB 3.1"]},
+{name:"Intel Core Gen 7 (Kaby Lake)",year:2017,brand:"intel",family:"Core iX",bits:"64-bit",process:"14 nm+",trans:"1.75B",clock:"4.5 GHz",cores:4,
+ desc:"Optimización del proceso 14nm+. Decodificación H.265/VP9 en hardware. Soporte Optane Memory.",
+ specs:["14 nm+ Kaby Lake","Hasta 4C/8T","H.265/VP9 HW decode","Turbo 4.5 GHz","Optane Memory","USB 3.1 Gen2"]},
+{name:"Intel Core Gen 8 (Coffee Lake)",year:2017,brand:"intel",family:"Core iX",bits:"64-bit",process:"14 nm++",trans:"3B",clock:"5.0 GHz",cores:6,
+ desc:"Respuesta directa a AMD Ryzen: hasta 6 núcleos en i7, i9-8950HK móvil. i7-8086K llegó a 5.0 GHz.",
+ specs:["14 nm++ Coffee Lake","Hasta 6C/12T","Hasta 5.0 GHz (8086K)","DDR4-2666","Z370 platform","L3 12MB"]},
+{name:"Intel Core Gen 9 (Coffee Lake-R)",year:2018,brand:"intel",family:"Core iX",bits:"64-bit",process:"14 nm++",trans:"3B",clock:"5.0 GHz",cores:8,
+ desc:"Primer i9 de consumo desktop con 8 núcleos (16 hilos). Intel presionado por AMD en recuento de núcleos.",
+ specs:["14 nm++ Coffee Lake-R","8C/16T (i9-9900K)","5.0 GHz all-core boost","DDR4-2666","Z390","L3 16MB"]},
+{name:"Intel Core Gen 10 (Comet/Ice Lake)",year:2020,brand:"intel",family:"Core iX",bits:"64-bit",process:"10/14 nm",trans:"10B",clock:"5.3 GHz",cores:10,
+ desc:"Comet Lake desktop (14nm, 10 núcleos), Ice Lake móvil (10nm con GPU Iris Plus). Wi-Fi 6.",
+ specs:["10 nm (Ice) / 14nm (Comet)","Hasta 10C/20T","5.3 GHz Turbo","Wi-Fi 6 (AX)","Thunderbolt 4","PCIe 3.0/4.0"]},
+{name:"Intel Core Gen 11 (Tiger Lake)",year:2020,brand:"intel",family:"Core iX",bits:"64-bit",process:"10 nm SuperFin",trans:"11.8B",clock:"4.8 GHz",cores:4,
+ desc:"Tiger Lake: proceso 10nm SuperFin, GPU Iris Xe con hasta 96 EU. Gran salto en gráficos integrados.",
+ specs:["10 nm SuperFin","Hasta 4C/8T","GPU Iris Xe 96 EU","LPDDR4x/DDR4","PCIe 4.0","Thunderbolt 4"]},
+{name:"Intel Core Gen 12 (Alder Lake)",year:2021,brand:"intel",family:"Core iX",bits:"64-bit",process:"Intel 7",trans:"~10B",clock:"5.2 GHz",cores:16,
+ desc:"Revolución híbrida: primeros núcleos P (rendimiento) + E (eficiencia). DDR5 y PCIe 5.0 por primera vez.",
+ specs:["Intel 7 (10nm)","8P + 8E cores = 24 hilos","DDR5 + DDR4","PCIe 5.0","Wi-Fi 6E","Hasta 5.2 GHz"]},
+{name:"Intel Core Gen 13 (Raptor Lake)",year:2022,brand:"intel",family:"Core iX",bits:"64-bit",process:"Intel 7",trans:"~13B",clock:"5.8 GHz",cores:24,
+ desc:"Hasta 24 núcleos (8P+16E) en el i9-13900K. L3 cache 36MB. Record de overclocking a 6.0 GHz.",
+ specs:["Intel 7","8P + 16E = 32 hilos","Hasta 5.8 GHz boost","DDR5-5600","L3 36MB (i9)","Z790"]},
+{name:"Intel Core Gen 14 (Raptor Lake-R)",year:2023,brand:"intel",family:"Core iX",bits:"64-bit",process:"Intel 7",trans:"~13B",clock:"6.0 GHz",cores:24,
+ desc:"Raptor Lake Refresh: i9-14900K con 6.0 GHz de boost. Compatibilidad con plataforma Z790 anterior.",
+ specs:["Intel 7","8P + 16E = 32 hilos","6.0 GHz boost (i9)","DDR5-5600","Z790 compatible","L3 36MB"]},
+
+// ╔══════════ AMD ══════════╗
+{name:"AMD Am9080",year:1975,brand:"amd",family:"8-bit (Clone)",bits:"8-bit",process:"6 µm",trans:"6,000",clock:"2 MHz",cores:1,
+ desc:"Clon del Intel 8080. AMD como fabricante de segunda fuente (second-source) para IBM y otros.",
+ specs:["8 bits","Compatible 8080","6 µm NMOS","2 MHz","Second source Intel","40 pines DIP"]},
+{name:"AMD Am8086",year:1982,brand:"amd",family:"8086 Family (Clone)",bits:"16-bit",process:"3 µm",trans:"29,000",clock:"10 MHz",cores:1,
+ desc:"Clon del Intel 8086 bajo licencia. Muy usado en sistemas militares y embebidos por su disponibilidad.",
+ specs:["16 bits","Compatible 8086","3 µm NMOS","5–10 MHz","Second source Intel","Uso militar"]},
+{name:"AMD Am286",year:1982,brand:"amd",family:"8086 Family (Clone)",bits:"16-bit",process:"1.5 µm",trans:"134,000",clock:"20 MHz",cores:1,
+ desc:"Clon del 80286 con frecuencias superiores. AMD comenzó a diferenciarse con mejores velocidades.",
+ specs:["16 bits","Compatible 80286","1.5 µm","16–20 MHz","Modo protegido","Mayor frecuencia que Intel"]},
+{name:"AMD Am386",year:1991,brand:"amd",family:"8086 Family (Clone)",bits:"32-bit",process:"1 µm",trans:"275,000",clock:"40 MHz",cores:1,
+ desc:"Clon 32-bit del 386, a veces más rápido que el original Intel. Gran éxito en el mercado OEM.",
+ specs:["32 bits","Compatible 80386","1 µm","25–40 MHz","Rival fuerte de Intel","Éxito OEM"]},
+{name:"AMD Am486",year:1993,brand:"amd",family:"8086 Family (Clone)",bits:"32-bit",process:"700 nm",trans:"1.2M",clock:"120 MHz",cores:1,
+ desc:"Clon mejorado del 486. AMD ganó cuota de mercado contra Intel. Versiones más rápidas que el original.",
+ specs:["32 bits","Compatible 80486","700 nm","25–120 MHz","FPU integrada","Rival directo Intel 486"]},
+{name:"AMD 5x86",year:1995,brand:"amd",family:"5x86 Series",bits:"32-bit",process:"350 nm",trans:"1.6M",clock:"133 MHz",cores:1,
+ desc:"Procesador 486 mejorado con rendimiento equivalente a Pentium 75 MHz. Solución económica para Socket 3.",
+ specs:["32 bits","Socket 3","350 nm","133 MHz","16KB L1 cache","Equivalente rendimiento P75"]},
+{name:"AMD K5",year:1996,brand:"amd",family:"K5 Series",bits:"32-bit",process:"350 nm",trans:"4.3M",clock:"133 MHz",cores:1,
+ desc:"Primer procesador AMD con arquitectura interna propia (no clon). Diseño RISC superescalar OoOE.",
+ specs:["32 bits","4.3M transistores","350 nm","75–133 MHz","Arquitectura propia OoOE","Socket 7"]},
+{name:"AMD K6",year:1997,brand:"amd",family:"K6 Series",bits:"32-bit",process:"350 nm",trans:"8.8M",clock:"300 MHz",cores:1,
+ desc:"Alternativa competitiva al Pentium II con instrucciones MMX. Compatible con Socket 7. Muy buen precio.",
+ specs:["32 bits","8.8M transistores","350–250 nm","166–300 MHz","MMX","Socket 7 compatible"]},
+{name:"AMD K6-2",year:1998,brand:"amd",family:"K6 Series",bits:"32-bit",process:"250 nm",trans:"9.3M",clock:"550 MHz",cores:1,
+ desc:"Añadió instrucciones 3DNow! (21 instrucciones SIMD) para acelerar gráficos 3D. Excelente precio/rendimiento.",
+ specs:["32 bits","9.3M transistores","250 nm","266–550 MHz","3DNow! 21 instrucciones","Super Socket 7"]},
+{name:"AMD K6-III",year:1999,brand:"amd",family:"K6 Series",bits:"32-bit",process:"250 nm",trans:"21.3M",clock:"450 MHz",cores:1,
+ desc:"Primer procesador con caché L2 on-die. Arquitectura de triple caché (L1+L2 on-die +L3 en tarjeta).",
+ specs:["32 bits","21.3M transistores","250 nm","400–450 MHz","256KB L2 on-die","3DNow! extendido"]},
+{name:"AMD Athlon (K7)",year:1999,brand:"amd",family:"Athlon",bits:"32-bit",process:"250 nm",trans:"22M",clock:"1.4 GHz",cores:1,
+ desc:"Primer procesador AMD que superó claramente a Intel. Bus EV6 de 200 MHz. Arquitectura totalmente propia.",
+ specs:["32 bits","22M transistores","250–130 nm","500 MHz–1.4 GHz","Bus EV6 200 MHz","3DNow!+"]},
+{name:"AMD Athlon XP",year:2001,brand:"amd",family:"Athlon",bits:"32-bit",process:"180 nm",trans:"37.5M",clock:"2.2 GHz",cores:1,
+ desc:"Añadió instrucciones SSE. El polémico sistema PR (Performance Rating) comparaba con Pentium 4.",
+ specs:["32 bits","37.5M transistores","180–130 nm","1.33–2.2 GHz","SSE + 3DNow!+","Socket A (462)"]},
+{name:"AMD Athlon 64",year:2003,brand:"amd",family:"Athlon 64",bits:"64-bit",process:"130 nm",trans:"105.9M",clock:"2.4 GHz",cores:1,
+ desc:"Primer procesador de 64 bits (x86-64/AMD64) para consumidores. Controlador de memoria DDR on-die.",
+ specs:["64 bits (AMD64/x86-64)","105.9M transistores","130–90 nm","1.8–2.4 GHz","DDR on-die","HyperTransport"]},
+{name:"AMD Sempron",year:2004,brand:"amd",family:"Sempron",bits:"32/64-bit",process:"130 nm",trans:"68M",clock:"2.0 GHz",cores:1,
+ desc:"Versión económica del Athlon 64 para mercado de entrada. Alternativa directa al Intel Celeron.",
+ specs:["32/64 bits","Socket A y 754","130–90 nm","1.5–2.0 GHz","Precio accesible","Alternativa al Celeron"]},
+{name:"AMD Athlon 64 X2",year:2005,brand:"amd",family:"Athlon 64",bits:"64-bit",process:"90 nm",trans:"233.2M",clock:"3.2 GHz",cores:2,
+ desc:"Primer dual-core de AMD, con dos núcleos en un die. Más eficiente que el Intel Pentium D (2 dies).",
+ specs:["64 bits","Dual-core 1 die","233.2M transistores","90–65 nm","1.8–3.2 GHz","HyperTransport 2.0"]},
+{name:"AMD Phenom",year:2007,brand:"amd",family:"Phenom",bits:"64-bit",process:"65 nm",trans:"450M",clock:"2.6 GHz",cores:4,
+ desc:"Primer quad-core nativo AMD en un die. Sufrió el bug TLB en versiones iniciales. Inferior al Core 2 Quad.",
+ specs:["64 bits","Quad-core nativo","450M transistores","65 nm","1.8–2.6 GHz","3MB L3 compartido","AM2+"]},
+{name:"AMD Phenom II",year:2009,brand:"amd",family:"Phenom",bits:"64-bit",process:"45 nm",trans:"758M",clock:"3.7 GHz",cores:6,
+ desc:"Hasta 6 núcleos (X6). Turbo Core. Competitivo en precio frente al Core i7. Socket AM3 con DDR3.",
+ specs:["64 bits","Hasta 6C","758M transistores","45 nm SOI","Turbo Core","6MB L3","Socket AM3"]},
+{name:"AMD FX (Bulldozer)",year:2011,brand:"amd",family:"FX Series",bits:"64-bit",process:"32 nm",trans:"1.2B",clock:"5.0 GHz",cores:8,
+ desc:"8 módulos Bulldozer con FP compartido. FX-8350 OC a 5 GHz. Récord mundial: 8.429 GHz en nitrógeno.",
+ specs:["64 bits","8 módulos (8C)","1.2B transistores","32 nm SOI","FX-8350: 4.0 GHz","Rec. OC 8.429 GHz"]},
+{name:"AMD A-Series APU",year:2011,brand:"amd",family:"APU Series",bits:"64-bit",process:"32 nm",trans:"1.178B",clock:"3.5 GHz",cores:4,
+ desc:"Primera APU del mundo: CPU + GPU Radeon en un solo die. Revolución para sistemas sin GPU dedicada.",
+ specs:["64 bits","CPU + GPU en 1 chip","1.178B transistores","32 nm","GPU Radeon integrada","HSA / hUMA"]},
+{name:"AMD Ryzen 1000 (Zen)",year:2017,brand:"amd",family:"Ryzen",bits:"64-bit",process:"14 nm",trans:"4.8B",clock:"4.1 GHz",cores:8,
+ desc:"Zen: regreso de AMD con +52% IPC sobre Excavator. Ryzen 7 1800X (8C/16T) compite con i7-6900K.",
+ specs:["14 nm GF","Hasta 8C/16T","4.8B transistores","SMT (HT de AMD)","PCIe 3.0","Socket AM4","DDR4"]},
+{name:"AMD Ryzen 2000 (Zen+)",year:2018,brand:"amd",family:"Ryzen",bits:"64-bit",process:"12 nm",trans:"4.8B",clock:"4.35 GHz",cores:8,
+ desc:"Zen+ en 12nm: menor latencia de caché, frecuencias más altas. Ryzen 7 2700X a 4.35 GHz boost.",
+ specs:["12 nm GF","Hasta 8C/16T","Ryzen 7 2700X: 4.35 GHz","Precision Boost 2","XFR 2","Socket AM4"]},
+{name:"AMD Ryzen 3000 (Zen 2)",year:2019,brand:"amd",family:"Ryzen",bits:"64-bit",process:"7 nm",trans:"9.8B",clock:"4.7 GHz",cores:16,
+ desc:"Zen 2 en 7nm TSMC: arquitectura chiplet (CCX+IOD). Ryzen 9 3950X (16C/32T). PCIe 4.0 debut.",
+ specs:["7 nm TSMC N7","Hasta 16C/32T (3950X)","Diseño chiplet","PCIe 4.0","DDR4-3200","Ryzen 9 debut"]},
+{name:"AMD Ryzen 4000 (Zen 2 móvil)",year:2020,brand:"amd",family:"Ryzen",bits:"64-bit",process:"7 nm",trans:"9.8B",clock:"4.4 GHz",cores:8,
+ desc:"Serie 4000 para portátiles con Zen 2 (Renoir). Excelente eficiencia energética. Vega GPU integrada.",
+ specs:["7 nm TSMC","Hasta 8C/16T","Ryzen 9 4900H","GPU Vega integrada","LPDDR4x","15W TDP"]},
+{name:"AMD Ryzen 5000 (Zen 3)",year:2020,brand:"amd",family:"Ryzen",bits:"64-bit",process:"7 nm",trans:"19.2B",clock:"5.0 GHz",cores:16,
+ desc:"Zen 3: CCX unificado de 8 núcleos (+19% IPC). Ryzen 9 5950X supera en gaming al i9-10900K.",
+ specs:["7 nm TSMC N7","Hasta 16C/32T (5950X)","+19% IPC vs Zen 2","CCX 8-core unificado","5.0 GHz boost","Socket AM4"]},
+{name:"AMD Ryzen 6000 (Zen 3+)",year:2022,brand:"amd",family:"Ryzen",bits:"64-bit",process:"6 nm",trans:"~10B",clock:"5.0 GHz",cores:8,
+ desc:"Zen 3+ en 6nm, exclusivo para laptops (Rembrandt). GPU RDNA2 integrada. USB4 y Thunderbolt 4 nativos.",
+ specs:["6 nm TSMC N6","Hasta 8C/16T (móvil)","GPU RDNA 2","USB4 nativo","LPDDR5","Wi-Fi 6E"]},
+{name:"AMD Ryzen 7000 (Zen 4)",year:2022,brand:"amd",family:"Ryzen",bits:"64-bit",process:"5 nm",trans:"~25B",clock:"5.7 GHz",cores:16,
+ desc:"Zen 4 en 5nm TSMC: nuevo socket AM5, DDR5, PCIe 5.0. Ryzen 9 7950X (16C/32T) a 5.7 GHz. AVX-512.",
+ specs:["5 nm TSMC N5","Hasta 16C/32T (7950X)","DDR5 + PCIe 5.0","Socket AM5","AVX-512","iGPU RDNA 2"]},
+
+// ╔══════════ ARM ══════════╗
+{name:"ARM1",year:1985,brand:"arm",family:"ARMv1",bits:"32-bit",process:"3 µm",trans:"25,000",clock:"8 MHz",cores:1,
+ desc:"Primer procesador ARM (Acorn RISC Machine). Solo 25,000 transistores. Diseño RISC puro de 32 bits.",
+ specs:["32 bits RISC","25,000 transistores","3 µm","8 MHz","26-bit espacio dir.","Acorn Computers"]},
+{name:"ARM2",year:1987,brand:"arm",family:"ARMv2",bits:"32-bit",process:"2 µm",trans:"30,000",clock:"12 MHz",cores:1,
+ desc:"Instrucción MUL añadida. Usado en Acorn Archimedes. Solo 30,000 transistores con FPU opcional (ARM3).",
+ specs:["32 bits ARMv2","30,000 transistores","2 µm","8–12 MHz","Acorn Archimedes","FPU opcional"]},
+{name:"ARM6",year:1991,brand:"arm",family:"ARMv3",bits:"32-bit",process:"1 µm",trans:"35,000",clock:"33 MHz",cores:1,
+ desc:"ARMv3: espacio de direcciones de 32 bits completo. ARM610 usado en Apple Newton PDA.",
+ specs:["32 bits ARMv3","35,000 transistores","1 µm","20–33 MHz","32-bit espacio dir.","Apple Newton PDA"]},
+{name:"ARM7TDMI",year:1994,brand:"arm",family:"ARMv4T",bits:"32-bit",process:"350 nm",trans:"74,000",clock:"80 MHz",cores:1,
+ desc:"El procesador ARM más exitoso de su generación. ISA Thumb (código 16-bit). Game Boy Advance, Nokia.",
+ specs:["32-bit ARMv4T","Thumb ISA 16-bit","74,000 transistores","Hasta 80 MHz","Game Boy Advance","Nokia/Motorola"]},
+{name:"ARM9",year:1997,brand:"arm",family:"ARMv4T",bits:"32-bit",process:"250 nm",trans:"115,000",clock:"200 MHz",cores:1,
+ desc:"Pipeline de 5 etapas separado (Harvard). MMU separada. Muy usado en smartphones Nokia S60 y DSP.",
+ specs:["32-bit ARMv4T","5-stage Harvard pipeline","115K transistores","Hasta 200 MHz","MMU separada","Nokia S60"]},
+{name:"ARM11",year:2002,brand:"arm",family:"ARMv6",bits:"32-bit",process:"130 nm",trans:"~1M",clock:"1 GHz",cores:1,
+ desc:"ARMv6: instrucciones SIMD, VFP punto flotante. iPhone 1 (412 MHz), Raspberry Pi 1 (700 MHz).",
+ specs:["32-bit ARMv6","SIMD + VFP","130–90 nm","Hasta 1 GHz","iPhone 1 (412 MHz)","Raspberry Pi 1"]},
+{name:"Cortex-A8",year:2005,brand:"arm",family:"Cortex-A",bits:"32-bit",process:"65 nm",trans:"~100M",clock:"1 GHz",cores:1,
+ desc:"Primer Cortex superescalar OoOE. ARMv7-A. Base del Apple A4 (iPhone 4, iPad 1) y Samsung S5PC110.",
+ specs:["32-bit ARMv7-A","OoOE Superescalar","65–45 nm","600 MHz–1 GHz","NEON SIMD","Apple A4 / S5PC110"]},
+{name:"Cortex-A9",year:2007,brand:"arm",family:"Cortex-A",bits:"32-bit",process:"40 nm",trans:"~26M/núcleo",clock:"1.5 GHz",cores:4,
+ desc:"Primer diseño multi-core de ARM. Base de Exynos 4, Snapdragon S3, Tegra 2/3. Samsung Galaxy S II.",
+ specs:["32-bit ARMv7-A","Hasta quad-core","40–28 nm","800 MHz–1.5 GHz","Galaxy S II","Tegra 2/3"]},
+{name:"Cortex-A15",year:2010,brand:"arm",family:"Cortex-A",bits:"32-bit",process:"32 nm",trans:"~1B (SoC)",clock:"2.5 GHz",cores:4,
+ desc:"Alta frecuencia, big.LITTLE combinado con Cortex-A7. Exynos 5 Octa. Chromebooks ARM de alto rendimiento.",
+ specs:["32-bit ARMv7-A","big.LITTLE con A7","28 nm","Hasta 2.5 GHz","Exynos 5 Octa","Chromebook ARM"]},
+{name:"Cortex-A53 / A57",year:2012,brand:"arm",family:"Cortex-A",bits:"64-bit",process:"28 nm",trans:"~1B (SoC)",clock:"2.0 GHz",cores:8,
+ desc:"ARMv8-A: primer ARM de 64 bits (AArch64). big.LITTLE 4+4. Snapdragon 810, Exynos 7420.",
+ specs:["64-bit ARMv8-A","big.LITTLE 4+4","28–16 nm","Hasta 2.0 GHz","Primer ARM 64-bit","Snapdragon 810"]},
+{name:"Cortex-A72",year:2015,brand:"arm",family:"Cortex-A",bits:"64-bit",process:"16 nm",trans:"~3B (SoC)",clock:"2.5 GHz",cores:4,
+ desc:"+90% rendimiento vs A57 con igual consumo. Raspberry Pi 4 (1.5 GHz). MediaTek Helio X20.",
+ specs:["64-bit ARMv8-A","16 nm FinFET","Hasta 2.5 GHz","Raspberry Pi 4","OoOE avanzado","Helio X20"]},
+{name:"Cortex-A76",year:2018,brand:"arm",family:"Cortex-A",bits:"64-bit",process:"7 nm",trans:"~6B (SoC)",clock:"3.0 GHz",cores:4,
+ desc:"Arquitectura DynamIQ. +35% IPC sobre A75. Snapdragon 855, Kirin 980. Rendimiento para laptops.",
+ specs:["64-bit ARMv8.2-A","DynamIQ","7 nm","Hasta 3.0 GHz","+35% IPC vs A75","Snapdragon 855 / Kirin 980"]},
+{name:"Cortex-X1",year:2020,brand:"arm",family:"Cortex-X",bits:"64-bit",process:"5 nm",trans:"~10B (SoC)",clock:"3.0 GHz",cores:1,
+ desc:"Primera serie Cortex-X sin restricciones de área. Snapdragon 888, Exynos 2100. Máximo rendimiento.",
+ specs:["64-bit ARMv8.2-A","5 nm","3.0 GHz","Snapdragon 888","Exynos 2100","Core premium sin límites área"]},
+{name:"Cortex-X2",year:2021,brand:"arm",family:"Cortex-X",bits:"64-bit",process:"4 nm",trans:"~15B (SoC)",clock:"3.2 GHz",cores:1,
+ desc:"Primera arquitectura ARMv9 con SVE2 y MTE. +16% IPC vs X1. Snapdragon 8 Gen 1.",
+ specs:["64-bit ARMv9","4 nm","3.2 GHz","+16% IPC vs X1","SVE2 + MTE","Snapdragon 8 Gen 1"]},
+{name:"Cortex-X3",year:2022,brand:"arm",family:"Cortex-X",bits:"64-bit",process:"4 nm",trans:"~16B (SoC)",clock:"3.7 GHz",cores:1,
+ desc:"+25% IPC sobre X2. Mejor inferencia ML on-device. Snapdragon 8 Gen 2, Dimensity 9200.",
+ specs:["64-bit ARMv9","4 nm","3.7 GHz","+25% IPC vs X2","Snapdragon 8 Gen 2","Dimensity 9200"]},
+{name:"Cortex-X4",year:2023,brand:"arm",family:"Cortex-X",bits:"64-bit",process:"3 nm",trans:"~20B (SoC)",clock:"3.4 GHz",cores:1,
+ desc:"Pipeline 14 etapas, L2 de 1.5MB. ARMv9.2. Snapdragon 8 Gen 3, Dimensity 9300. +15% IPC vs X3.",
+ specs:["64-bit ARMv9.2","3 nm","3.4 GHz L2 1.5MB","+15% IPC vs X3","Snapdragon 8 Gen 3","Dimensity 9300"]},
+
+// ╔══════════ APPLE ══════════╗
+{name:"Apple A4",year:2010,brand:"apple",family:"A-series",bits:"32-bit",process:"45 nm",trans:"~1B",clock:"1.0 GHz",cores:1,
+ desc:"Primer SoC propio de Apple basado en Cortex-A8. iPhone 4 e iPad 1. Diseñado con tecnología de PA Semi.",
+ specs:["32-bit Cortex-A8","45 nm Samsung","1 GHz","PowerVR SGX535","iPhone 4 + iPad 1","PA Semi design"]},
+{name:"Apple A5",year:2011,brand:"apple",family:"A-series",bits:"32-bit",process:"45 nm",trans:"~1.2B",clock:"1.0 GHz",cores:2,
+ desc:"Dual-core Cortex-A9 con GPU PowerVR SGX543MP2. 9x rendimiento GPU vs A4. iPhone 4S, iPad 2.",
+ specs:["Dual-core Cortex-A9","45 nm Samsung","1 GHz","GPU 9x vs A4","iPhone 4S + iPad 2","Siri debut"]},
+{name:"Apple A6",year:2012,brand:"apple",family:"A-series",bits:"32-bit",process:"32 nm",trans:"~1B",clock:"1.3 GHz",cores:2,
+ desc:"Primer CPU con diseño 100% propio de Apple (arquitectura Swift). 2x CPU y 2x GPU vs A5. iPhone 5.",
+ specs:["32-bit Swift (custom CPU)","32 nm Samsung","1.3 GHz","PowerVR SGX543MP3","iPhone 5","2x CPU + 2x GPU"]},
+{name:"Apple A7",year:2013,brand:"apple",family:"A-series",bits:"64-bit",process:"28 nm",trans:"1B",clock:"1.4 GHz",cores:2,
+ desc:"Primer procesador móvil de 64 bits del mundo (arquitectura Cyclone). Doble rendimiento vs A6. iPhone 5s.",
+ specs:["64-bit Cyclone (custom)","1B transistores","28 nm TSMC","1.4 GHz","Primer móvil 64-bit","iPhone 5s"]},
+{name:"Apple A8",year:2014,brand:"apple",family:"A-series",bits:"64-bit",process:"20 nm",trans:"2B",clock:"1.4 GHz",cores:2,
+ desc:"Typhoon en 20nm TSMC: 2B transistores. 25% más rápido y 50% menos energía que A7. Apple Watch companion.",
+ specs:["64-bit Typhoon","2B transistores","20 nm TSMC","1.4 GHz","+25% CPU / -50% energía","iPhone 6"]},
+{name:"Apple A9",year:2015,brand:"apple",family:"A-series",bits:"64-bit",process:"16/14 nm",trans:"2B",clock:"1.85 GHz",cores:2,
+ desc:"Twister: rendimiento de escritorio en móvil. TouchID 2da gen. 4K video. iPhone 6s. Superó muchos PC.",
+ specs:["64-bit Twister","2B transistores","16/14 nm FinFET","1.85 GHz","TouchID gen2","iPhone 6s / iPad Pro"]},
+{name:"Apple A10 Fusion",year:2016,brand:"apple",family:"A-series",bits:"64-bit",process:"16 nm",trans:"3.3B",clock:"2.34 GHz",cores:4,
+ desc:"Hurricane+Zephyr: quad-core con 2 núcleos de eficiencia. Primer chip 'Fusion' de Apple. iPhone 7.",
+ specs:["64-bit Fusion 4C","3.3B transistores","16 nm TSMC","2.34 GHz","2P+2E cores","GPU 6 núcleos"]},
+{name:"Apple A11 Bionic",year:2017,brand:"apple",family:"A-series",bits:"64-bit",process:"10 nm",trans:"4.3B",clock:"2.39 GHz",cores:6,
+ desc:"Primer Neural Engine dedicado de Apple (2 núcleos, 600 GOPS). Face ID. AR avanzado. iPhone X.",
+ specs:["6C: 2P+4E","4.3B transistores","10 nm TSMC","Neural Engine (600 GOPS)","Face ID","iPhone X"]},
+{name:"Apple A12 Bionic",year:2018,brand:"apple",family:"A-series",bits:"64-bit",process:"7 nm",trans:"6.9B",clock:"2.49 GHz",cores:6,
+ desc:"Primer chip de consumo en 7nm TSMC. Neural Engine de 8 núcleos (5 TOPS). GPU 4 núcleos. iPhone XS.",
+ specs:["6C: 2P+4E","6.9B transistores","7 nm TSMC N7","Neural Engine 8C (5 TOPS)","GPU 4 núcleos","iPhone XS"]},
+{name:"Apple A13 Bionic",year:2019,brand:"apple",family:"A-series",bits:"64-bit",process:"7 nm+",trans:"8.5B",clock:"2.65 GHz",cores:6,
+ desc:"7nm N7P de TSMC. Neural Engine de 6 TOPS. Ganador del rendimiento móvil 2019. iPhone 11.",
+ specs:["6C: 2P+4E","8.5B transistores","7 nm N7P","Neural Engine 6 TOPS","2.65 GHz","iPhone 11"]},
+{name:"Apple A14 Bionic",year:2020,brand:"apple",family:"A-series",bits:"64-bit",process:"5 nm",trans:"11.8B",clock:"3.1 GHz",cores:6,
+ desc:"Primer chip de consumo en 5nm. 11.8B transistores. Neural Engine 16 núcleos (11 TOPS). iPhone 12.",
+ specs:["6C: 2P+4E","11.8B transistores","5 nm TSMC N5","Neural Engine 16C (11 TOPS)","3.1 GHz","iPhone 12"]},
+{name:"Apple M1",year:2020,brand:"apple",family:"M-series",bits:"64-bit",process:"5 nm",trans:"16B",clock:"3.2 GHz",cores:8,
+ desc:"Revolución ARM para Mac. 8C CPU + 8C GPU en un SoC. Memoria unificada. Supera MacBooks Intel.",
+ specs:["8C: 4P+4E","16B transistores","5 nm TSMC","GPU 8 núcleos","Mem. unificada 8–16GB","Neural Engine 16C"]},
+{name:"Apple A15 Bionic",year:2021,brand:"apple",family:"A-series",bits:"64-bit",process:"5 nm",trans:"15B",clock:"3.23 GHz",cores:6,
+ desc:"5nm N5P mejorado. Neural Engine 15.8 TOPS. GPU de 5 núcleos en modelos Pro. iPhone 13.",
+ specs:["6C: 2P+4E","15B transistores","5 nm N5P","Neural Engine 15.8 TOPS","GPU 5 núcleos","iPhone 13 Pro"]},
+{name:"Apple M1 Pro / Max",year:2021,brand:"apple",family:"M-series",bits:"64-bit",process:"5 nm",trans:"33.7B (Max)",clock:"3.2 GHz",cores:10,
+ desc:"M1 Pro (8+2C CPU, 16C GPU), M1 Max (10C CPU, 32C GPU, 64GB RAM). Para MacBook Pro 14\" y 16\".",
+ specs:["M1 Max: 10C CPU","32C GPU","33.7B transistores","Hasta 64GB mem. unif.","400 GB/s ancho banda"]},
+{name:"Apple M2",year:2022,brand:"apple",family:"M-series",bits:"64-bit",process:"5 nm",trans:"20B",clock:"3.49 GHz",cores:8,
+ desc:"M2: 20B transistores, +18% CPU y +35% GPU vs M1. Neural Engine 15.8 TOPS. MacBook Air 2022.",
+ specs:["8C: 4P+4E","20B transistores","5 nm N5P","+18% CPU / +35% GPU","MacBook Air 2022","100 GB/s BW"]},
+{name:"Apple A16 Bionic",year:2022,brand:"apple",family:"A-series",bits:"64-bit",process:"4 nm",trans:"16B",clock:"3.46 GHz",cores:6,
+ desc:"Primer iPhone en proceso 4nm (N4P). Ancho de banda de memoria mejorado. GPU 5 núcleos. iPhone 14 Pro.",
+ specs:["6C: 2P+4E","16B transistores","4 nm N4P TSMC","GPU 5 núcleos","3.46 GHz","iPhone 14 Pro"]},
+{name:"Apple M2 Pro / Max",year:2023,brand:"apple",family:"M-series",bits:"64-bit",process:"5 nm",trans:"67B (Max)",clock:"3.49 GHz",cores:12,
+ desc:"M2 Max (12C CPU, 38C GPU, hasta 96GB RAM). MacBook Pro y Mac mini 2023. 400 GB/s de ancho de banda.",
+ specs:["M2 Max: 12C CPU","38C GPU","67B transistores","Hasta 96GB mem. unif.","400 GB/s BW","Mac mini 2023"]},
+{name:"Apple A17 Pro",year:2023,brand:"apple",family:"A-series",bits:"64-bit",process:"3 nm",trans:"19B",clock:"3.78 GHz",cores:6,
+ desc:"Primer chip de consumo en 3nm (N3B TSMC). GPU con ray tracing en tiempo real. iPhone 15 Pro.",
+ specs:["6C: 2P+4E","19B transistores","3 nm N3B TSMC","GPU ray tracing RT","3.78 GHz","iPhone 15 Pro"]},
+{name:"Apple M3",year:2023,brand:"apple",family:"M-series",bits:"64-bit",process:"3 nm",trans:"25B",clock:"4.05 GHz",cores:8,
+ desc:"M3 en 3nm: GPU con ray tracing, Dynamic Caching y mesh shading. iMac 2023 y MacBook Pro 14\".",
+ specs:["8C: 4P+4E","25B transistores","3 nm N3B","GPU Ray Tracing + Mesh","Dynamic Caching GPU","iMac 2023"]},
+{name:"Apple M3 Pro / Max",year:2023,brand:"apple",family:"M-series",bits:"64-bit",process:"3 nm",trans:"92B (Max)",clock:"4.05 GHz",cores:16,
+ desc:"M3 Max: 16C CPU, 40C GPU, hasta 128GB RAM unificada. El chip de escritorio más avanzado de Apple.",
+ specs:["M3 Max: 16C CPU","40C GPU","92B transistores","Hasta 128GB mem.","MacBook Pro 16\"","3 nm N3B"]},
+{name:"Apple M4",year:2024,brand:"apple",family:"M-series",bits:"64-bit",process:"3 nm",trans:"28B",clock:"4.4 GHz",cores:10,
+ desc:"M4 en 3nm mejorado (N3E): Neural Engine de 38 TOPS, GPU 10 núcleos. Debut en iPad Pro 2024.",
+ specs:["10C: 4P+6E","28B transistores","3 nm N3E","Neural Engine 38 TOPS","GPU 10 núcleos","iPad Pro 2024"]}
+];
+
+// ─────────────────────────────────────────────
+//  SVG CHIP GENERATOR
+// ─────────────────────────────────────────────
+const brandColors = {
+  intel: { bg:'#0a2a50', die:'#0071c5', pin:'#1e5a9e', accent:'#4db8ff', text:'#7abfff' },
+  amd:   { bg:'#3a0a0a', die:'#c41018', pin:'#8a1a1a', accent:'#ff6868', text:'#ffaaaa' },
+  arm:   { bg:'#0a2a2c', die:'#007a82', pin:'#0a4a50', accent:'#00c8d0', text:'#80e8ec' },
+  apple: { bg:'#1e1e28', die:'#505060', pin:'#38384a', accent:'#c0c0d8', text:'#e0e0f0' }
+};
+
+function makeChipSVG(brand, size=72) {
+  const c = brandColors[brand];
+  const s = size;
+  const m = 10; // margin
+  const ps = 5; // pin size
+  const pc = 6; // pin count per side
+  const gap = (s - 2*m - 2*ps) / (pc+1);
+  let pins = '';
+  for(let i=1;i<=pc;i++){
+    const p = m + ps + i*gap;
+    pins += `<rect x="${m}" y="${p-ps/2}" width="${ps}" height="${ps}" rx="1" fill="${c.pin}"/>`;
+    pins += `<rect x="${s-m-ps}" y="${p-ps/2}" width="${ps}" height="${ps}" rx="1" fill="${c.pin}"/>`;
+    pins += `<rect x="${p-ps/2}" y="${m}" width="${ps}" height="${ps}" rx="1" fill="${c.pin}"/>`;
+    pins += `<rect x="${p-ps/2}" y="${s-m-ps}" width="${ps}" height="${ps}" rx="1" fill="${c.pin}"/>`;
+  }
+  const di = m + ps + 6;
+  const ds = s - 2*(m + ps + 6);
+  const brandLabel = brand === 'apple' ? '⌘' : brand.toUpperCase();
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="g${brand}" cx="30%" cy="30%">
+        <stop offset="0%" stop-color="${c.die}" stop-opacity="1"/>
+        <stop offset="100%" stop-color="${c.bg}" stop-opacity="1"/>
+      </radialGradient>
+    </defs>
+    <rect width="${s}" height="${s}" rx="6" fill="${c.bg}" stroke="${c.die}" stroke-width="1" stroke-opacity="0.5"/>
+    ${pins}
+    <rect x="${di}" y="${di}" width="${ds}" height="${ds}" rx="3" fill="url(#g${brand})" stroke="${c.accent}" stroke-width="0.5"/>
+    <line x1="${di}" y1="${di+ds/2}" x2="${di+ds}" y2="${di+ds/2}" stroke="${c.text}" stroke-width="0.3" opacity="0.3"/>
+    <line x1="${di+ds/2}" y1="${di}" x2="${di+ds/2}" y2="${di+ds}" stroke="${c.text}" stroke-width="0.3" opacity="0.3"/>
+    <text x="${s/2}" y="${s/2 + 4}" text-anchor="middle" font-family="Orbitron,sans-serif" font-size="${brand==='apple'?14:8}" font-weight="700" fill="${c.accent}">${brandLabel}</text>
+    <rect x="${m+ps+2}" y="${m+ps+2}" width="6" height="6" rx="1" fill="${c.accent}" opacity="0.8"/>
+  </svg>`;
+}
+
+// ─────────────────────────────────────────────
+//  TIMELINE BAR
+// ─────────────────────────────────────────────
+function buildTimeline() {
+  const years = [1970,1975,1980,1985,1990,1995,2000,2005,2010,2015,2020,2025];
+  const container = document.getElementById('timeline-bar');
+  let html = `<div class="timeline-ticks">`;
+  years.forEach(y => {
+    html += `<div class="tick"><div class="tick-line"></div><div class="tick-year">${y}</div></div>`;
+  });
+  html += `</div><div class="timeline-axis"></div>`;
+  // Dot indicators per processor
+  const minY = 1971, maxY = 2024, range = maxY - minY;
+  html += `<div style="position:relative;height:24px;margin-top:4px">`;
+  processors.forEach(p => {
+    const pct = ((p.year - minY) / range) * 100;
+    const col = p.brand === 'intel' ? 'var(--intel)' : p.brand === 'amd' ? 'var(--amd)' : p.brand === 'arm' ? 'var(--arm)' : 'var(--apple)';
+    html += `<div title="${p.name} (${p.year})" style="position:absolute;left:${pct}%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:${col};opacity:0.7;cursor:default"></div>`;
+  });
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+//  RENDER CARDS
+// ─────────────────────────────────────────────
+function renderCards(list) {
+  const brands = ['intel','amd','arm','apple'];
+  const brandNames = { intel:'Intel Corporation', amd:'AMD — Advanced Micro Devices', arm:'ARM Holdings', apple:'Apple Silicon' };
+  const main = document.getElementById('main-content');
+  let html = '';
+  brands.forEach(brand => {
+    const bList = list.filter(p => p.brand === brand);
+    if (!bList.length) return;
+    const dotColor = brand === 'intel' ? 'var(--intel)' : brand === 'amd' ? 'var(--amd)' : brand === 'arm' ? 'var(--arm)' : 'var(--apple)';
+    html += `<div class="brand-section" id="section-${brand}">
+      <div class="section-title">
+        <span class="brand-dot" style="background:${dotColor}"></span>
+        ${brandNames[brand]}
+        <span class="count-badge">${bList.length} procesadores</span>
+      </div>
+      <div class="grid">`;
+    bList.forEach(p => {
+      const chipSVG = makeChipSVG(p.brand);
+      const specPills = p.specs.map(s => `<span class="spec-pill">${s}</span>`).join('');
+      html += `<div class="card" data-brand="${p.brand}" data-year="${p.year}" data-name="${p.name.toLowerCase()}">
+        <div class="card-chip-area">
+          <div class="chip-graphic">${chipSVG}</div>
+          <div class="card-meta">
+            <div class="card-year">// ${p.year}</div>
+            <div class="card-name">${p.name}</div>
+            <div class="card-family">${p.family}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-desc">${p.desc}</div>
+          <div class="specs-grid">${specPills}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  if (!html) {
+    html = `<div class="no-results" style="display:block">// No se encontraron procesadores con ese criterio</div>`;
+  }
+  main.innerHTML = html;
+  document.getElementById('total-count').textContent = list.length;
+}
+
+// ─────────────────────────────────────────────
+//  FILTER & SEARCH
+// ─────────────────────────────────────────────
+let currentBrand = 'all';
+let currentSearch = '';
+
+function filterBrand(brand) {
+  currentBrand = brand;
+  const btns = document.querySelectorAll('.filter-btn');
+  btns.forEach(b => b.className = 'filter-btn');
+  event.target.className = brand === 'all' ? 'filter-btn active-all' : `filter-btn active-${brand}`;
+  applyFilters();
+}
+
+function searchProc(val) {
+  currentSearch = val.toLowerCase();
+  applyFilters();
+}
+
+function applyFilters() {
+  let list = processors;
+  if (currentBrand !== 'all') list = list.filter(p => p.brand === currentBrand);
+  if (currentSearch) list = list.filter(p =>
+    p.name.toLowerCase().includes(currentSearch) ||
+    p.family.toLowerCase().includes(currentSearch) ||
+    p.year.toString().includes(currentSearch) ||
+    p.desc.toLowerCase().includes(currentSearch)
+  );
+  renderCards(list);
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+buildTimeline();
+renderCards(processors);
+</script>
+</body>
+</html>
